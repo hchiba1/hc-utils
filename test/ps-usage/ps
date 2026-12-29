@@ -1,0 +1,7 @@
+#!/bin/sh
+printf '%7s %7s %4s %4s %5s %5s %3s %4s %5s %5s %8s %24s %s\n' \
+    PPID PID %CPU %MEM RSS VSZ TTY STAT WCHAN USER TIME STARTED COMMAND \
+    0 1 0.0 0.0 120 4096 '?' S - root 00:00:00 'Wed Jan  1 12:00:00 2025' init \
+    1 5000001 0.5 0.0 512 4096 '?' S - user 00:00:00 'Wed Jan  1 12:00:00 2025' parent \
+    5000001 5000002 1.0 0.0 700 4096 '?' S - user 00:00:00 'Wed Jan  1 12:00:00 2025' worker \
+    1 5000003 0.0 0.0 256 4096 '?' S - user 00:00:00 'Wed Jan  1 12:00:00 2025' other

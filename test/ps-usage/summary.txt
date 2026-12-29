@@ -1,0 +1,17 @@
+    PID %CPU   PHYS STAT TTY USER COMMAND
+      1 0.0% 0.000G -    ?   root init
+5000001 0.5% 0.000G -    ?   user parent
+5000002 1.0% 0.000G -    ?   user `- worker
+5000003 0.0% 0.000G -    ?   user other
+    PID %CPU   PHYS STAT TTY USER COMMAND
+      1 0.0% 0.000G -    ?   root init
+5000001 0.5% 0.000G -    ?   user parent
+5000002 1.0% 0.000G -    ?   user `- worker
+5000003 0.0% 0.000G -    ?   user other
+Processes shown: 4, summed RSS: 1588 KiB (shared pages count per process)
+    PID %CPU   PHYS STAT TTY USER COMMAND
+5000001 0.5% 0.000G -    ?   user parent
+5000002 1.0% 0.000G -    ?   user `- worker
+Processes shown: 2, summed RSS: 1212 KiB (shared pages count per process)
+PID %CPU PHYS STAT TTY USER COMMAND
+Processes shown: 0, summed RSS: 0 KiB (shared pages count per process)
