@@ -8,6 +8,7 @@ my $USAGE=
 -d: debug
 -m: show threads in multiple lines
 -a: show kernel threads too
+-c: include all descendants of processes matching the keyword
 -l: show ledgends
 -P: show PPID
 -M: show %MEM
@@ -21,7 +22,7 @@ my $USAGE=
 ";
 
 my %OPT;
-getopts('dmalPMVWETSst', \%OPT);
+getopts('dmaclPMVWETSst', \%OPT);
 
 ### Execute ###
 my $PS_OPT = "";
@@ -61,13 +62,22 @@ for my $line (@LINE) {
 ### Select ###
 my %SELECTED = ();
 if (@ARGV) {
+    # Expand matches before rebuilding the tree with their ancestors.
+    my @pending = grep { contains_keyword($_, @ARGV) } keys %PROCESS;
+    my @matches;
+    my %seen;
+    while (@pending) {
+        my $pid = shift @pending;
+        next if $pid eq $$ || $PROCESS{$pid}{PPID} eq $$ || $seen{$pid}++;
+        push @matches, $pid;
+        push @pending, @{$CHILD{$pid}} if $OPT{c} && $CHILD{$pid};
+    }
+
     %LEN = ();
     %CHILD = ();
     %PARENT_CHILD = ();
     update_columns_lengths("PID");
-    for my $pid (keys %PROCESS) {
-        contains_keyword($pid, @ARGV) and select_pid($pid);
-    }
+    select_pid($_) for @matches;
 }
 
 ### Print ###
@@ -98,17 +108,12 @@ sub contains_keyword {
 sub select_pid {
     my ($pid) = @_;
 
-    if ($pid eq $$ || $PROCESS{$pid}{PPID} eq $$) {
-        return;
-    }
-
-    $SELECTED{$pid} = 1;
-    update_columns_lengths($pid);
-    while ($PROCESS{$pid}{PPID}) {
-        add_child($PROCESS{$pid}{PPID}, $pid);
-        $pid = $PROCESS{$pid}{PPID};
+    while (!$SELECTED{$pid}) {
         $SELECTED{$pid} = 1;
         update_columns_lengths($pid);
+        last unless $PROCESS{$pid}{PPID};
+        add_child($PROCESS{$pid}{PPID}, $pid);
+        $pid = $PROCESS{$pid}{PPID};
     }
 }
 
