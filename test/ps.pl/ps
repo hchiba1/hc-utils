@@ -1,0 +1,10 @@
+#!/bin/sh
+cat <<'EOF'
+   PPID     PID %CPU %MEM RSS VSZ TTY STAT WCHAN      USER     TIME                  STARTED COMMAND
+      0       1  0.0  0.0   0   0   ?    S     -      root 00:00:00 Sun Jan  1 00:00:00 2023 init
+      1 5000001  0.0  0.0   0   0   ?    S     -      root 00:00:00 Sun Jan  1 00:00:00 2023 launcher
+5000001 5000002  0.0  0.0   0   0   ?    S     -      root 00:00:00 Sun Jan  1 00:00:00 2023 server
+5000002 5000003  0.0  0.0   0   0   ?    S     -      root 00:00:00 Sun Jan  1 00:00:00 2023 worker
+5000003 5000004  0.0  0.0   0   0   ?    S     -    runner 00:00:00 Sun Jan  1 00:00:00 2023 task
+5000001 5000005  0.0  0.0   0   0   ?    S     - unrelated 00:00:00 Sun Jan  1 00:00:00 2023 other
+EOF
