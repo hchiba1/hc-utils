@@ -18,10 +18,11 @@ my $USAGE=
 -S: suppress start time
 -s: do not show tree
 -t: use tab as column delimiter
+-u: summarize displayed processes and their RSS (shared pages count per process)
 ";
 
 my %OPT;
-getopts('dmalPMVWETSst', \%OPT);
+getopts('dmalPMVWETSstu', \%OPT);
 
 ### Execute ###
 my $PS_OPT = "";
@@ -71,10 +72,15 @@ if (@ARGV) {
 }
 
 ### Print ###
+my ($process_count, $total_rss) = (0, 0);
 open(PIPE, "| less -S");
 print_columns("PID", "");
 print_process_rec(1, "", 0);
 print_process_rec(2, "", 0) if $OPT{a};
+if ($OPT{u}) {
+    printf PIPE "Processes shown: %d, summed RSS: %d KiB (shared pages count per process)\n",
+        $process_count, $total_rss;
+}
 print_ledgends() if $OPT{l};
 close(PIPE);
 
@@ -173,6 +179,11 @@ sub print_process_rec {
 
 sub print_columns {
     my ($pid, $tree) = @_;
+
+    if ($OPT{u} && $pid ne "PID") {
+        $process_count++;
+        $total_rss += $PROCESS{$pid}{RSS};
+    }
     
     print_column($pid, "PPID", "right") if $OPT{P};
     print_column($pid, "PID", "right");
@@ -229,6 +240,8 @@ sub extract_and_save_columns {
         $cpu .= "%";
     }
     
+    # Sum the original KiB values before PHYS is rounded for display.
+    $PROCESS{$pid}{RSS} = $phys if $OPT{u} && $pid ne "PID";
     if ($phys eq "0") {
     } elsif ($phys =~ /\d+/) {
         $phys = format_size($phys) . "G";
